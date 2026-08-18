@@ -3,7 +3,8 @@ import CustomIcon from "@components/CustomIcon.astro";
 import DialogDrawer from "@components/DialogDrawer.astro";
 import LayoutContainer from "@components/LayoutContainer.astro";
 
-import { NAV_ITEMS, ROUTES } from "@utils/constants";
+import { NAV_ITEMS, NAV_SOCIAL, ROUTES } from "@utils/constants";
+import Button from "./Button.astro";
 
 const { pathname } = Astro.url;
 ---
@@ -15,29 +16,32 @@ const { pathname } = Astro.url;
     </a>
 
     <nav class="nav" data-ui-decive="mobile">
-      <button class="nav-button" id="nav-button-mobile">
+      <Button id="nav-button-mobile" isIcon={true}>
         <CustomIcon name="menu" />
-      </button>
+      </Button>
 
       <DialogDrawer id="dialog-nav" class="nav-dialog" title="Outras páginas">
         <ul class="nav-list">
           {
             NAV_ITEMS.map((item) =>
               item.children ? (
-                <li class="nav-item-dropdown">
+                <li class="nav-list-item nav-item-dropdown">
                   <details class="nav-dropdown">
-                    <summary
+                    <Button
+                      as="summary"
                       class="nav-link"
-                      data-ui-nav-link-active={
+                      isActive={
                         item.children.some((c) => c.href === pathname) || null
                       }
                     >
                       {item.label}
-                    </summary>
+                      <CustomIcon name="chevron-down" />
+                    </Button>
                     <ul class="nav-dropdown-list">
                       {item.children.map((child) => (
-                        <li>
-                          <a
+                        <li class="nav-dropdown-item">
+                          <Button
+                            as="a"
                             class="nav-link nav-link-mobile"
                             data-ui-nav-link-active={
                               child.href === pathname || null
@@ -47,25 +51,48 @@ const { pathname } = Astro.url;
                             target={child.target || "_self"}
                           >
                             {child.label}
-                          </a>
+                            {child.icon && <CustomIcon name={child.icon} />}
+                          </Button>
                         </li>
                       ))}
                     </ul>
                   </details>
                 </li>
               ) : (
-                <li>
-                  <a
+                <li class="nav-list-item">
+                  <Button
+                    as="a"
+                    isActive={item.href === pathname || null}
                     class="nav-link nav-link-mobile"
-                    data-ui-nav-link-active={item.href === pathname || null}
                     href={item.href}
                     target={item.target || `_self`}
                   >
                     {item.label}
-                  </a>
+                    {item.icon && <CustomIcon name={item.icon} />}
+                  </Button>
                 </li>
               ),
             )
+          }
+        </ul>
+
+        <ul class="nav-list nav-social">
+          {
+            NAV_SOCIAL.map((item) => (
+              <li class="nav-list-item">
+                <Button
+                  as="a"
+                  class="nav-link"
+                  href={item.href}
+                  isActive={item.href === pathname || null}
+                  isIcon={true}
+                  target={item.target || `_self`}
+                >
+                  {item.label}
+                  {item.icon && <CustomIcon name={item.icon} />}
+                </Button>
+              </li>
+            ))
           }
         </ul>
       </DialogDrawer>
@@ -76,20 +103,22 @@ const { pathname } = Astro.url;
         {
           NAV_ITEMS.map((item) =>
             item.children ? (
-              <li class="nav-item-dropdown">
+              <li class="nav-list-item nav-item-dropdown">
                 <details class="nav-dropdown">
-                  <summary
+                  <Button
+                    as="summary"
                     class="nav-link"
-                    data-ui-nav-link-active={
+                    isActive={
                       item.children.some((c) => c.href === pathname) || null
                     }
                   >
                     {item.label}
-                  </summary>
+                  </Button>
                   <ul class="nav-dropdown-list">
                     {item.children.map((child) => (
-                      <li>
-                        <a
+                      <li class="nav-dropdown-item">
+                        <Button
+                          as="a"
                           class="nav-link"
                           data-ui-nav-link-active={
                             child.href === pathname || null
@@ -99,25 +128,48 @@ const { pathname } = Astro.url;
                           target={child.target || "_self"}
                         >
                           {child.label}
-                        </a>
+                          {child.icon && <CustomIcon name={child.icon} />}
+                        </Button>
                       </li>
                     ))}
                   </ul>
                 </details>
               </li>
             ) : (
-              <li>
-                <a
+              <li class="nav-list-item">
+                <Button
+                  as="a"
                   class="nav-link"
-                  data-ui-nav-link-active={item.href === pathname || null}
                   href={item.href}
+                  isActive={item.href === pathname || null}
                   target={item.target || `_self`}
                 >
                   {item.label}
-                </a>
+                  {item.icon && <CustomIcon name={item.icon} />}
+                </Button>
               </li>
             ),
           )
+        }
+      </ul>
+
+      <ul class="nav-list nav-social">
+        {
+          NAV_SOCIAL.map((item) => (
+            <li class="nav-list-item">
+              <Button
+                as="a"
+                class="nav-link"
+                href={item.href}
+                isActive={item.href === pathname || null}
+                isIcon={true}
+                target={item.target || `_self`}
+              >
+                {item.label}
+                {item.icon && <CustomIcon name={item.icon} />}
+              </Button>
+            </li>
+          ))
         }
       </ul>
     </nav>
@@ -179,7 +231,9 @@ const { pathname } = Astro.url;
 
   .nav {
     grid-area: nav;
+    align-items: center;
     justify-self: end;
+    gap: 16px;
     font-size: 20px;
 
     &[data-ui-decive="mobile"] {
@@ -192,16 +246,12 @@ const { pathname } = Astro.url;
       display: none;
 
       @include container-desktop {
-        display: block;
+        display: flex;
       }
     }
   }
 
   .nav-button {
-    --icon-size: 24px;
-    --icon-size: 24px;
-    --icon-color-light: var(--color-grey-dark-100);
-
     cursor: pointer;
     display: flex;
     justify-content: center;
@@ -214,14 +264,29 @@ const { pathname } = Astro.url;
   }
 
   .nav-list {
+    --btn-inline-size: 100%;
+    --icon-size: 21px;
     list-style: none;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 32px;
+    gap: 16px;
     padding-inline-start: 0;
 
+    &:not(.nav-social) {
+      --btn-border: 2px solid var(--color-grey-light-400);
+      --btn-color: var(--color-grey-light-1100);
+      --btn-background: var(--color-grey-light-100);
+      --btn-box-shadow-color: var(--color-grey-light-400);
+    }
+
     @include container-desktop {
+      --btn-inline-size: fit-content;
+      --btn-padding-block: 8px;
+      --btn-padding-inline: 16px;
+      --btn-border-radius: 0px;
+      --btn-font-size: 0.875rem;
+      gap: 0px;
       flex-direction: row;
     }
 
@@ -230,6 +295,32 @@ const { pathname } = Astro.url;
 
       @include container-desktop {
         width: auto;
+      }
+    }
+  }
+
+  .nav-list-item {
+    @include container-desktop {
+      &:only-child {
+        --btn-border-radius: 8px;
+      }
+
+      &:first-child {
+        &:not(:only-child) {
+          --btn-border-radius: 8px 0px 0px 8px;
+        }
+      }
+
+      &:last-child {
+        &:not(:only-child) {
+          --btn-border-radius: 0px 8px 8px 0px;
+        }
+      }
+      &:not(:first-child) {
+        > a,
+        summary {
+          border-inline-start: 0px;
+        }
       }
     }
   }
@@ -247,79 +338,66 @@ const { pathname } = Astro.url;
         display: none;
       }
     }
+
+    &[open] {
+      summary {
+        span {
+          rotate: 180deg;
+        }
+      }
+    }
   }
 
   .nav-dropdown-list {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 0px;
     padding-inline-start: 0;
     margin-block-start: 8px;
 
     @include container-desktop {
       position: absolute;
-      top: calc(100% + 4px);
+      top: calc(100% + 8px);
       right: 0;
       z-index: 10;
-      gap: 0;
       margin-block-start: 0;
       min-width: 120px;
-      box-shadow: 0px 4px 7px 0px rgba(0, 0, 0, 0.1);
-      background: var(--color-yellow-grey-100);
+    }
+  }
+
+  .nav-dropdown-item {
+    --btn-inline-size: 100%;
+    --btn-border-radius: 0px;
+
+    &:first-child {
+      &:not(:only-child) {
+        --btn-border-radius: 8px 8px 0px 0px;
+      }
+    }
+
+    &:last-child {
+      &:not(:only-child) {
+        --btn-border-radius: 0px 0px 8px 8px;
+      }
+    }
+
+    &:not(:last-child) {
+      > a {
+        border-block-end: 0px;
+      }
     }
   }
 
   .nav-link {
-    --icon-size: 24px;
-    --icon-color-dark: var(--color-grey-light-200);
-    --icon-color-light: var(--color-grey-light-100);
-    --nav-link-border-color: var(--color-grey-light-200);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    padding-block: 12px;
-    padding-inline: 24px;
-    border: 3px solid var(--nav-link-border-color, transparent);
-    font-size: 1.25rem;
-    font-weight: 700;
-    text-align: center;
-    text-decoration: none;
-    background: var(--color-grey-light-100);
-    transition: all 0.25s ease;
-
-    @include container-desktop {
-      --icon-color-dark: var(--color-purple-200);
-      --icon-color-light: var(--color-purple-100);
-      --icon-size: 18px;
-      padding-block: 8px;
-      padding-inline: 12px;
-      font-size: 0.875rem;
-      gap: 6px;
-      text-transform: uppercase;
-    }
-
-    &:not([data-ui-nav-link-target="children"]) {
-      box-shadow: 0px 3px 0px var(--color-grey-light-200);
-
-      &:hover,
-      &:focus-within {
-        box-shadow: 0px 0px 0px var(--color-grey-light-200);
-        transform: translate(0px, 3px);
-      }
-    }
-
     &[data-ui-nav-link-target="children"] {
       &[data-ui-nav-link-active="true"] {
         --nav-link-border-color: var(--color-purple-100);
-        background: var(--color-purple-50);
+        background: var(--color-grey-light-200);
       }
     }
 
     &[data-ui-nav-link-active="true"] {
-      --icon-color-dark: var(--color-purple-200);
-      --icon-color-light: var(--color-purple-100);
       --nav-link-border-color: var(--color-grey-dark-200);
       background: var(--color-purple-100);
       transition: all 0.15s ease-in-out;

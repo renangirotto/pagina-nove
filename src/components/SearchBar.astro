@@ -18,7 +18,12 @@ const { searchData, class: className } = Astro.props;
 ---
 
 <div class:list={["search-bar", className]}>
-  <form class="search-form" id="search-bar-form" action={ROUTES.search} method="get">
+  <form
+    class="search-form"
+    id="search-bar-form"
+    action={ROUTES.search}
+    method="get"
+  >
     <div class="search-input-wrapper">
       <input
         type="search"
@@ -34,9 +39,24 @@ const { searchData, class: className } = Astro.props;
         aria-autocomplete="list"
       />
       <button type="submit" class="search-submit" aria-label="Buscar">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <circle cx="7.5" cy="7.5" r="6" stroke="currentColor" stroke-width="2.5" />
-          <path d="M12 12L16 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="7.5"
+            cy="7.5"
+            r="6"
+            stroke="currentColor"
+            stroke-width="2.5"></circle>
+          <path
+            d="M12 12L16 16"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"></path>
         </svg>
       </button>
     </div>
@@ -62,10 +82,7 @@ const { searchData, class: className } = Astro.props;
     let activeIndex = -1;
 
     function normalize(text) {
-      return text
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "");
+      return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     }
 
     const normalizedData = searchData.map((item) => ({
@@ -98,7 +115,8 @@ const { searchData, class: className } = Astro.props;
           if (!seriesGroups.has(item.seriesSlug)) {
             const info = seriesInfo.get(item.seriesSlug);
             const total = info?.total ?? 1;
-            const singleArtist = info?.artists.size === 1 ? [...info.artists][0] : null;
+            const singleArtist =
+              info?.artists.size === 1 ? [...info.artists][0] : null;
             const subtitle = singleArtist
               ? `${singleArtist} — Coleção com ${total} volume${total !== 1 ? "s" : ""}`
               : `Coleção com ${total} volume${total !== 1 ? "s" : ""}`;
@@ -144,7 +162,9 @@ const { searchData, class: className } = Astro.props;
 
       suggestionsList.innerHTML = matches
         .map((item) => {
-          const subtitle = item.isSeries ? item.subtitle : item.artists.join(", ");
+          const subtitle = item.isSeries
+            ? item.subtitle
+            : item.artists.join(", ");
           return `<li class="search-suggestion" role="option" aria-selected="false" data-slug="${item.slug}">
             <span class="search-suggestion-title">${item.title}</span>
             <span class="search-suggestion-artists">${subtitle}</span>
@@ -190,7 +210,10 @@ const { searchData, class: className } = Astro.props;
 
       if (e.key === "ArrowUp") {
         e.preventDefault();
-        setActiveIndex(items, activeIndex <= 0 ? items.length - 1 : activeIndex - 1);
+        setActiveIndex(
+          items,
+          activeIndex <= 0 ? items.length - 1 : activeIndex - 1,
+        );
         return;
       }
 
@@ -229,6 +252,12 @@ const { searchData, class: className } = Astro.props;
     &:not(:last-child) {
       margin-block-end: 40px;
     }
+
+    &:has(.search-suggestions:not([hidden])) {
+      .search-input {
+        border-radius: 0px 0px 0px 0px;
+      }
+    }
   }
 
   .search-form {
@@ -239,27 +268,23 @@ const { searchData, class: className } = Astro.props;
     display: flex;
     align-items: stretch;
     min-height: clamp(56px, 13vw, 64px);
-    border: 3px solid var(--color-grey-dark-200);
-    box-shadow: 3px 3px 0px var(--color-grey-dark-200);
     background: var(--color-yellow-grey-100);
-
-    &:focus-within {
-      outline: 2px solid var(--color-purple-100);
-      outline-offset: 2px;
-    }
   }
 
   .search-input {
     flex: 1;
-    min-width: 0;
+    min-inline-size: 0px;
     padding-block: 10px;
     padding-inline: 20px;
-    border: none;
-    background: transparent;
+    border: 2px solid var(--color-grey-light-400);
+    border-inline-end: 0px;
+    border-radius: 8px 0px 0px 8px;
     font-family: inherit;
     font-size: 1rem;
     font-weight: 600;
     color: var(--color-grey-dark-100);
+    background: transparent;
+    box-shadow: 0px 4px 0px var(--color-grey-light-400);
     outline: none;
 
     &::placeholder {
@@ -277,38 +302,52 @@ const { searchData, class: className } = Astro.props;
   }
 
   .search-submit {
+    cursor: pointer;
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    width: clamp(56px, 13vw, 64px);
-    padding: 0;
-    border: none;
-    border-inline-start: 3px solid var(--color-grey-dark-200);
+    inline-size: clamp(56px, 13vw, 64px);
+    padding-block: 0px;
+    padding-inline: 0px;
+    border: 2px solid var(--color-purple-300);
+    border-radius: 0px 8px 8px 0px;
+    color: var(--color-purple-400);
     background: var(--color-purple-100);
-    color: var(--color-grey-dark-100);
-    cursor: pointer;
-    transition: background 0.2s ease;
+    box-shadow: 0px 4px 0px var(--color-purple-300);
+    transform: translate(0px, 0px);
+    transition: all 0.15s ease-in-out;
 
-    &:hover {
-      background: var(--color-purple-200);
-      color: var(--color-yellow-grey-100);
+    &:hover,
+    &:focus-within {
+      box-shadow: 0px 2px 0px var(--color-purple-300);
+      transform: translate(0px, 2px);
+    }
+
+    &:active {
+      box-shadow: 0px 0px 0px var(--color-purple-300);
+      transform: translate(0px, 4px);
     }
   }
 
   .search-suggestions {
+    list-style: none;
+    inline-size: calc(100% - clamp(56px, 13vw, 64px));
+    max-block-size: 360px;
+    padding-block: 0;
+    padding-inline: 0;
+    margin-block: 0;
+    margin-inline: 0;
+    border: 2px solid var(--color-grey-light-300);
+    border-block-start: 0px;
+    border-radius: 0px 0px 8px 8px;
     position: absolute;
-    top: calc(100% + 2px);
+    top: 100%;
     left: 0;
     right: 0;
     z-index: 20;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    border: 3px solid var(--color-grey-dark-200);
-    box-shadow: 3px 3px 0px var(--color-grey-dark-200);
     background: var(--color-yellow-grey-100);
-    max-height: 360px;
+    box-shadow: 0px 4px 0px var(--color-grey-light-300);
     overflow-y: auto;
   }
 

@@ -1,8 +1,25 @@
-type NavChild = { href: string; label: string; target?: string };
+type NavChild = {
+  href: string;
+  icon?: string;
+  label?: string;
+  target?: string;
+};
 
 type NavItem =
-  | { href: string; label: string; target?: string; children?: never }
-  | { href?: never; label: string; target?: never; children: NavChild[] };
+  | {
+      href: string;
+      icon?: string;
+      label?: string;
+      target?: string;
+      children?: never;
+    }
+  | {
+      href?: never;
+      icon?: string;
+      label?: string;
+      target?: never;
+      children: NavChild[];
+    };
 
 export const PATH_IMG_COVERS = "/images/covers";
 
@@ -34,19 +51,33 @@ export const NAV_ITEMS: NavItem[] = [
     href: ROUTES.buy,
     label: "onde comprar",
   },
+];
+
+export const NAV_SOCIAL: NavItem[] = [
   {
     href: "https://www.instagram.com/napaginanove/",
-    label: "@napaginanove",
+    icon: "instagram",
     target: "_blank",
   },
 ];
 
-export const TAGS = {
+export const AVATAR = {
   "destaque-da-serie": {
-    text: "Destaque da série",
+    art: "/images/art/star.png",
+    bubble: "Destaque <br/ >da série",
   },
   "para-ter-na-estante": {
-    text: "Para ter na estante",
+    art: "/images/art/hearth.png",
+    bubble: "Para ter <br /> na estante",
+  },
+};
+
+export const TAGS = {
+  "destaque-da-serie": {
+    text: "Destaque <br/ >da série",
+  },
+  "para-ter-na-estante": {
+    text: "Para ter <br /> na estante",
   },
 };
 

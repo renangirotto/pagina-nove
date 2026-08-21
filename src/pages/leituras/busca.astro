@@ -1,24 +1,21 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import type { ComponentProps } from "astro/types";
 import { getCollection } from "astro:content";
 
 import Layout from "@layouts/Layout.astro";
 import LayoutContainer from "@components/LayoutContainer.astro";
 import TitlePage from "@components/TitlePage.astro";
-import CardRead from "@components/CardRead.astro";
-import CardCollection from "@components/CardCollection.astro";
+import CardIssue from "@components/CardIssue.astro";
 import SearchBar from "@components/SearchBar.astro";
 
-import formatEntryToCardRead from "@utils/format-entry-to-card-read";
+import { formatReadingToCardIssueProps } from "@utils/card-issue";
 import { getCoverPath } from "@utils/get-cover-path";
 import { slugify } from "@utils/slugify";
 import { ROUTES } from "@utils/constants";
 
 function normalizeForSearch(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+  return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
 const allReadings = await getCollection("readings");
@@ -30,61 +27,71 @@ const searchData = allReadings.map((entry: CollectionEntry<"readings">) => ({
   artists: entry.data.artists,
   slug: `${ROUTES.readings}${entry.id}/`,
   series: entry.data.series,
-  seriesSlug: entry.data.series ? seriesSlugMap.get(entry.data.series) : undefined,
+  seriesSlug: entry.data.series
+    ? seriesSlugMap.get(entry.data.series)
+    : undefined,
 }));
 
-// One card per series, using the same logic as /colecoes/
-type SeriesCard = {
-  cover: string;
-  finished: boolean;
-  publisher?: string;
-  slug: string;
-  title: string;
-  volumes: number;
-  searchKey: string;
-};
+type CardItem = ComponentProps<typeof CardIssue> & { searchKey: string };
 
-const seriesCards: SeriesCard[] = allSeries
+// One card per series, using the same logic as /colecoes/
+const seriesCards: CardItem[] = allSeries
   .filter((s) => s.data.name !== undefined)
   .map((series) => {
     const name = series.data.name as string;
     const readings = allReadings
       .filter((r: CollectionEntry<"readings">) => r.data.series === name)
-      .sort((a: CollectionEntry<"readings">, b: CollectionEntry<"readings">) => {
-        const dateDiff = b.data.date.getTime() - a.data.date.getTime();
-        if (dateDiff !== 0) return dateDiff;
-        return (b.data.seriesIssue ?? 0) - (a.data.seriesIssue ?? 0);
-      });
+      .sort(
+        (a: CollectionEntry<"readings">, b: CollectionEntry<"readings">) => {
+          const dateDiff = b.data.date.getTime() - a.data.date.getTime();
+          if (dateDiff !== 0) return dateDiff;
+          return (b.data.seriesIssue ?? 0) - (a.data.seriesIssue ?? 0);
+        },
+      );
 
     if (!readings.length) return null;
 
     const latest = readings[0];
-    const allText = [name, ...readings.flatMap((r: CollectionEntry<"readings">) => r.data.artists)].join(" ");
+    const allText = [
+      name,
+      ...readings.flatMap((r: CollectionEntry<"readings">) => r.data.artists),
+    ].join(" ");
 
-    return {
+    const card: CardItem = {
       cover: getCoverPath(latest.data.cover, name),
-      finished: series.data.isFinished,
-      publisher: latest.data.publisher,
-      slug: `${ROUTES.collections}${slugify(name)}`,
+      slug: `${ROUTES.collections}${slugify(name)}/`,
+      tagBottom: {
+        text: `${readings.length} VOLUME${readings.length > 1 ? "S" : ""}`,
+        variant: "orange",
+      },
       title: name,
-      volumes: readings.length,
+      variant: "orange",
       searchKey: normalizeForSearch(allText),
     };
+
+    if (series.data.isFinished) {
+      card.tagTop = { text: "FINALIZADA", variant: "pink" };
+    }
+
+    return card;
   })
-  .filter((c): c is SeriesCard => c !== null)
+  .filter((c): c is CardItem => c !== null)
   .sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
 
 // Standalone readings (no series)
-type StandaloneCard = ReturnType<typeof formatEntryToCardRead> & { searchKey: string };
-
-const standaloneCards: StandaloneCard[] = allReadings
+const standaloneCards: CardItem[] = allReadings
   .filter((entry: CollectionEntry<"readings">) => !entry.data.series)
-  .sort((a: CollectionEntry<"readings">, b: CollectionEntry<"readings">) =>
-    b.data.date.getTime() - a.data.date.getTime()
+  .sort(
+    (a: CollectionEntry<"readings">, b: CollectionEntry<"readings">) =>
+      b.data.date.getTime() - a.data.date.getTime(),
   )
   .map((entry: CollectionEntry<"readings">) => ({
-    ...formatEntryToCardRead(entry),
-    searchKey: normalizeForSearch(entry.data.title + " " + entry.data.artists.join(" ")),
+    ...formatReadingToCardIssueProps({ reading: entry }),
+    tagBottom: { text: "VOLUME ÚNICO", variant: "blue" },
+    variant: "blue",
+    searchKey: normalizeForSearch(
+      entry.data.title + " " + entry.data.artists.join(" "),
+    ),
   }));
 ---
 
@@ -99,30 +106,20 @@ const standaloneCards: StandaloneCard[] = allReadings
 
       <div id="busca-empty" class="busca-empty" hidden aria-live="polite">
         <p class="busca-empty-title">Nenhum resultado encontrado</p>
-        <p class="busca-empty-text">Tente buscar por outro título ou artista.</p>
+        <p class="busca-empty-text">
+          Tente buscar por outro título ou artista.
+        </p>
       </div>
 
       <div class="busca-grid">
         {
-          seriesCards.map((card) => (
-            <div class="busca-item" data-search-key={card.searchKey}>
-              <CardCollection
-                cover={card.cover}
-                finished={card.finished}
-                publisher={card.publisher}
-                slug={card.slug}
-                title={card.title}
-                volumes={card.volumes}
-              />
-            </div>
-          ))
-        }
-        {
-          standaloneCards.map((card) => (
-            <div class="busca-item" data-search-key={card.searchKey}>
-              <CardRead {...card} />
-            </div>
-          ))
+          [...seriesCards, ...standaloneCards].map(
+            ({ searchKey, ...card }) => (
+              <div class="busca-item" data-search-key={searchKey}>
+                <CardIssue {...card} />
+              </div>
+            ),
+          )
         }
       </div>
     </LayoutContainer>
@@ -138,10 +135,7 @@ const standaloneCards: StandaloneCard[] = allReadings
     const items = document.querySelectorAll<HTMLElement>(".busca-item");
 
     function normalize(text: string): string {
-      return text
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "");
+      return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     }
 
     function filter(query: string) {

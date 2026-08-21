@@ -3,8 +3,9 @@ import type { CollectionEntry } from "astro:content";
 
 import { getCollection } from "astro:content";
 
+import Accordion from "@components/Accordion.astro";
+import Button from "@components/Button.astro";
 import CardNote from "@components/CardNote.astro";
-import CardRead from "@components/CardRead.astro";
 import GridNotes from "@components/GridNotes.astro";
 import GridRead from "@components/GridRead.astro";
 import LayoutContainer from "@components/LayoutContainer.astro";
@@ -12,11 +13,10 @@ import TitlePage from "@components/TitlePage.astro";
 
 import Layout from "@layouts/Layout.astro";
 
-import { ROUTES, TOTAL_AMOUNT_ON_SHELF } from "@utils/constants";
+import { formatReadingToCardIssueProps } from "@utils/card-issue";
+import { ROUTES } from "@utils/constants";
 import formatEntryToCardNote from "@utils/format-entry-to-card-note";
-import formatEntryToCardRead from "@utils/format-entry-to-card-read";
-import Button from "@components/Button.astro";
-import Accordion from "@components/Accordion.astro";
+import CardIssue from "@components/CardIssue.astro";
 
 const allNotes = await getCollection("notes");
 const allReadings = await getCollection("readings");
@@ -36,10 +36,6 @@ const listToRender = allNotes
 // * ----------------
 // * Readings control
 // * ----------------
-const percentageOfReads = Math.round(
-  (allReadings.length * 100) / TOTAL_AMOUNT_ON_SHELF,
-);
-
 const publishersList = allReadings.reduce(
   (acc: string[], cur: CollectionEntry<"readings">) => {
     const publisher = cur.data.publisher;
@@ -84,8 +80,13 @@ const recentReadings = allReadings
     return 0;
   })
   .slice(0, 4)
-  .map((entry: CollectionEntry<"readings">) => {
-    return formatEntryToCardRead(entry);
+  .map((reading: CollectionEntry<"readings">) => {
+    return formatReadingToCardIssueProps({
+      contentOptions: {
+        avatar: true,
+      },
+      reading: reading,
+    });
   });
 
 const totalAmountOfPublishers = publishersList.length;
@@ -132,7 +133,7 @@ const totalAmoutOfPages = allReadings
         >
       </div>
       <GridRead page="home">
-        {recentReadings.map((read) => <CardRead {...read} />)}
+        {recentReadings.map((read) => <CardIssue {...read} />)}
       </GridRead>
       <Button
         as="a"

@@ -1,21 +1,24 @@
 ---
-import { getCollection } from "astro:content";
 import type { CollectionEntry } from 'astro:content';
+import type { ComponentProps } from 'astro/types';
 import type { GetStaticPaths } from 'astro';
 
-import LayoutContainer from "@components/LayoutContainer.astro";
-import TitlePage from "@components/TitlePage.astro";
-import Layout from "@layouts/Layout.astro";
+import { getCollection } from "astro:content";
+
+import CardIssue from '@components/CardIssue.astro';
 import GridRead from "@components/GridRead.astro";
-import CardRead from "@components/CardRead.astro";
+import LayoutContainer from "@components/LayoutContainer.astro";
 import Pagination from "@components/Pagination.astro";
 import SearchBar from "@components/SearchBar.astro";
-
-import formatEntryToCardRead from "@utils/format-entry-to-card-read";
 import TextPage from '@components/TextPage.astro';
+import TitlePage from "@components/TitlePage.astro";
+
+import Layout from "@layouts/Layout.astro";
+
+import {formatReadingToCardIssueProps} from "@utils/card-issue"
 import { ROUTES } from "@utils/constants";
 
-type PageItem = ReturnType<typeof formatEntryToCardRead> & {
+type PageItem = ComponentProps<typeof CardIssue> & {
   monthKey: string;
   monthName: string;
 };
@@ -23,7 +26,7 @@ type PageItem = ReturnType<typeof formatEntryToCardRead> & {
 type MonthGroup = {
   monthDate: string;
   monthName: string;
-  list: ReturnType<typeof formatEntryToCardRead>[];
+  list: ComponentProps<typeof CardIssue>[];
 };
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -74,19 +77,28 @@ export const getStaticPaths: GetStaticPaths = async () => {
     return 0;
   });
 
-  const searchData = allReadings.map((entry: CollectionEntry<'readings'>) => ({
-    artists: entry.data.artists,
-    series: entry.data.series,
-    seriesSlug: entry.data.series ? seriesSlugMap.get(entry.data.series) : undefined,
-    slug: `${ROUTES.readings}${entry.id}/`,
-    title: entry.data.title,
+  const searchData = allReadings.map((reading: CollectionEntry<'readings'>) => ({
+    artists: reading.data.artists,
+    series: reading.data.series,
+    seriesSlug: reading.data.series ? seriesSlugMap.get(reading.data.series) : undefined,
+    slug: `${ROUTES.readings}${reading.id}/`,
+    title: reading.data.title,
   }));
 
-  const items: PageItem[] = sortedReadings.map((entry: CollectionEntry<'readings'>) => {
-    const d = new Date(entry.data.date);
-    const monthKey = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  const items: PageItem[] = sortedReadings.map((reading: CollectionEntry<'readings'>) => {
+    const readingDate = new Date(reading.data.date);
+
+    const monthKey = `${readingDate.getUTCFullYear()}-${String(readingDate.getUTCMonth() + 1).padStart(2, "0")}`;
+
+    const readingFormattedToCard = formatReadingToCardIssueProps({
+      contentOptions: {
+        avatar: true
+      },
+      reading: reading
+    })
+
     return {
-      ...formatEntryToCardRead(entry),
+      ...readingFormattedToCard,
       monthKey,
       monthName: formatMonthName(monthKey),
     };
@@ -178,7 +190,7 @@ const monthGroups = pageData.reduce((acc: MonthGroup[], item: PageItem) => {
         monthGroups.map((group) => (
           <h2 class="title-group">{group.monthName}</h2>
           <GridRead>
-            {group.list.map(read => <CardRead {...read} />)}
+            {group.list.map(read => <CardIssue {...read} />)}
           </GridRead>
         ))
       }

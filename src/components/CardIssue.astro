@@ -68,12 +68,16 @@ const { avatar, cover, slug, tagBottom, tagTop, variant, title } = Astro.props;
 
     img {
       display: block;
-      block-size: 88px;
-      inline-size: auto;
+      block-size: auto;
+      inline-size: 40cqi;
+      max-inline-size: 88px;
     }
   }
 
   .card {
+    --tag-font-size: clamp(0.625rem, 0.0313rem + 6.25cqi, 1rem);
+    container-name: container-card;
+    container-type: inline-size;
     display: flex;
     aspect-ratio: 3 / 4.4;
     border: 2px solid var(--border-color, var(--color-grey-light-100));

@@ -15,6 +15,8 @@ import Layout from "@layouts/Layout.astro";
 import { ROUTES, TOTAL_AMOUNT_ON_SHELF } from "@utils/constants";
 import formatEntryToCardNote from "@utils/format-entry-to-card-note";
 import formatEntryToCardRead from "@utils/format-entry-to-card-read";
+import Button from "@components/Button.astro";
+import Accordion from "@components/Accordion.astro";
 
 const allNotes = await getCollection("notes");
 const allReadings = await getCollection("readings");
@@ -102,127 +104,64 @@ const totalAmoutOfPages = allReadings
     <LayoutContainer divider>
       <div class="title-container">
         <TitlePage class="title"> Notas recentes </TitlePage>
-        <a class="link-list-all" data-ui-device="desktop" href={ROUTES.notes}
-          >Todas as notas</a
+        <Button
+          as="a"
+          class="link-list-all"
+          data-ui-device="desktop"
+          href={ROUTES.notes}>Todas as notas</Button
         >
       </div>
       <GridNotes>
         {listToRender.map((item) => <CardNote {...item} />)}
       </GridNotes>
-      <a class="link-list-all" data-ui-device="mobile" href={ROUTES.notes}
-        >Todas as notas</a
+      <Button
+        as="a"
+        class="link-list-all"
+        data-ui-device="mobile"
+        href={ROUTES.notes}>Todas as notas</Button
       >
     </LayoutContainer>
     <LayoutContainer divider>
       <div class="title-container">
         <TitlePage class="title" tag="h2"> Últimas leituras </TitlePage>
-        <a
+        <Button
+          as="a"
           class="link-list-all"
           data-ui-device="desktop"
-          href={ROUTES.readingsFirstPage}>Todas as leituras</a
+          href={ROUTES.readingsFirstPage}>Todas as leituras</Button
         >
       </div>
       <GridRead page="home">
         {recentReadings.map((read) => <CardRead {...read} />)}
       </GridRead>
-      <a
+      <Button
+        as="a"
         class="link-list-all"
         data-ui-device="mobile"
-        href={ROUTES.readingsFirstPage}>Todas as leituras</a
+        href={ROUTES.readingsFirstPage}>Todas as leituras</Button
       >
     </LayoutContainer>
     <LayoutContainer>
-      <TitlePage class="big-numbers-title" tag="h2">
-        Números grandes que parecem importantes
-      </TitlePage>
-      <div class="big-numbers">
-        <p class="big-number">
-          <span>li por volta de</span>
-          <span data-ui-text-big>{totalAmountOfReads}</span>
-          <span>quadrinhos ou mangas</span>
-        </p>
-        <p class="big-number">
-          <span>um total de</span>
-          <span data-ui-text-big>{totalAmoutOfPages}</span>
-          <span>páginas folheadas</span>
-        </p>
-        <p class="big-number">
-          <span>comprados de</span>
-          <span data-ui-text-big>{totalAmountOfPublishers}</span>
-          <span>editoras diferentes</span>
-        </p>
-        <p class="big-number">
-          sendo isso
-          <span data-ui-text-big>{percentageOfReads}%</span>
-          da minha coleção atual
-        </p>
-      </div>
+      <TitlePage tag="h2"> Sobre este projeto </TitlePage>
+      <Accordion title="Quantos quadrinhos/mangás você já leu?">
+        Na vida inteira? Não faço ideia, mas desde que comecei a registrar neste
+        blog já foram <strong>{totalAmountOfReads}</strong> leituras. Seria dificil
+        também quantificar quantas páginas foram lidas, pois cada quadrinho ou mangá
+        pode ter tamanhos e quantidade de textos diferentes, mas se quiser saber eu
+        já folheei umas <strong>{totalAmoutOfPages}</strong> páginas.
+      </Accordion>
+      <Accordion title="De quantas editoras você já leu quadrinhos/mangás?">
+        Por volta de <strong>{totalAmountOfPublishers}</strong>. Mas vale
+        lembrar que tem quadrinhos que são independêntes e não tem
+        necessariamente uma editora atrelada a eles. Você pode acessar a página
+        de <a href={ROUTES.publishers}>todas as editoras</a> que ja li.
+      </Accordion>
     </LayoutContainer>
   </section>
 </Layout>
 
 <style lang="scss">
-  .big-numbers {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 32px;
-
-    @include container-desktop {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  .big-numbers-title {
-    --title-page-text-align: center;
-  }
-
-  .big-number {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.25rem;
-    text-align: center;
-    font-weight: 500;
-
-    [data-ui-text-big] {
-      font-size: 3.5rem;
-      font-weight: 700;
-      color: var(--color-purple-200);
-      line-height: 1;
-    }
-  }
-
   .link-list-all {
-    display: block;
-    width: fit-content;
-    padding-block: 12px;
-    padding-inline: 24px;
-    border: 2px solid var(--color-purple-300);
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--color-purple-400);
-    text-box-trim: trim-both;
-    text-decoration: none;
-    text-transform: uppercase;
-    background: var(--color-purple-100);
-    box-shadow: 0px 4px 0px var(--color-purple-300);
-    transform: translate(0px, 0px);
-    transition: all 0.15s ease-in-out;
-
-    &:hover,
-    &:focus-within {
-      box-shadow: 0px 2px 0px var(--color-purple-300);
-      transform: translate(0px, 2px);
-    }
-
-    &:active {
-      box-shadow: 0px 0px 0px var(--color-purple-300);
-      transform: translate(0px, 4px);
-    }
-
     &[data-ui-device="desktop"] {
       display: none;
 

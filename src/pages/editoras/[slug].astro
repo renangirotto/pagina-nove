@@ -1,9 +1,10 @@
 ---
+import type { ComponentProps } from "astro/types";
+
 import { getCollection } from "astro:content";
 
 import Breadcrumb from "@components/Breadcrumb.astro";
-import CardCollection from "@components/CardCollection.astro";
-import CardRead from "@components/CardRead.astro";
+import CardIssue from "@components/CardIssue.astro";
 import GridRead from "@components/GridRead.astro";
 import LayoutContainer from "@components/LayoutContainer.astro";
 import TextPage from "@components/TextPage.astro";
@@ -15,6 +16,25 @@ import formatEntryToCardRead from "@utils/format-entry-to-card-read";
 import { ROUTES } from "@utils/constants";
 import { getCoverPath } from "@utils/get-cover-path";
 import { slugify } from "@utils/slugify";
+
+type Issue = {
+  cover: string;
+  slug: string;
+  tagBottom?: ComponentProps<typeof CardIssue>["tagBottom"];
+  tagTop?: ComponentProps<typeof CardIssue>["tagTop"];
+  title: string;
+  variant?: ComponentProps<typeof CardIssue>["variant"];
+};
+
+type SingleIssue = Issue & {
+  type: "one-shot";
+};
+
+type SeriesIssue = Issue & {
+  type: "series";
+};
+
+type Item = SingleIssue | SeriesIssue;
 
 export async function getStaticPaths() {
   const allPublishers = await getCollection("publishers");
@@ -39,40 +59,18 @@ export async function getStaticPaths() {
   }));
 }
 
-const { name, description, logo, readings } = Astro.props;
+const { name, description, logo, readings, seriesFinished } = Astro.props;
 
 const seriesMap = new Map<string, typeof readings>();
+
 for (const reading of readings) {
   const series = reading.data.series;
+
   if (series) {
     if (!seriesMap.has(series)) seriesMap.set(series, []);
     seriesMap.get(series)!.push(reading);
   }
 }
-
-type SingleItem = {
-  type: "single";
-  cover: string;
-  date: string;
-  sortDate: number;
-  slug: string;
-  tags?: string[];
-  title: string;
-};
-
-type SeriesItem = {
-  type: "series";
-  cover: string;
-  finished?: boolean;
-  publisher?: string;
-  sortDate: number;
-  slug: string;
-  tags?: string[];
-  title: string;
-  volumes: number;
-};
-
-type Item = SingleItem | SeriesItem;
 
 const items: Item[] = [];
 
@@ -80,10 +78,13 @@ for (const reading of readings) {
   if (!reading.data.series) {
     const card = formatEntryToCardRead(reading);
     items.push({
-      type: "single",
       ...card,
-      sortDate: reading.data.date.getTime(),
-      tags: [...(card.tags ?? [])],
+      tagBottom: {
+        text: `VOLUME ÚNICO`,
+        variant: "blue",
+      },
+      type: "one-shot",
+      variant: "blue",
     });
   }
 }
@@ -91,27 +92,35 @@ for (const reading of readings) {
 for (const [seriesName, seriesReadings] of seriesMap) {
   const firstIssue = [...seriesReadings].sort((a, b) => {
     const byIssue = (a.data.seriesIssue ?? 0) - (b.data.seriesIssue ?? 0);
+
     return byIssue !== 0
       ? byIssue
       : a.data.date.getTime() - b.data.date.getTime();
   })[0];
 
-  const mostRecentDate = Math.max(
-    ...seriesReadings.map((r) => r.data.date.getTime()),
-  );
-
-  items.push({
-    type: "series",
+  const itemToPush = {
     cover: getCoverPath(firstIssue.data.cover, seriesName),
-    sortDate: mostRecentDate,
     slug: `${ROUTES.collections}${slugify(seriesName)}/`,
-    tags: ["serie"],
+    tagBottom: {
+      text: `${seriesReadings.length} VOLUME${seriesReadings.length > 1 ? "S" : ""}`,
+      variant: "orange",
+    },
     title: seriesName,
-    volumes: seriesReadings.length,
-  });
-}
+    type: "series",
+    variant: "orange",
+  } as SeriesIssue;
 
-items.sort((a, b) => b.sortDate - a.sortDate);
+  const serieIsFinished = seriesFinished[seriesName];
+
+  if (serieIsFinished) {
+    itemToPush.tagTop = {
+      text: `FINALZIADA`,
+      variant: "pink",
+    };
+  }
+
+  items.push(itemToPush);
+}
 
 const breadcrumbs = [
   { href: ROUTES.publishers, text: "Editoras" },
@@ -151,13 +160,9 @@ const breadcrumbs = [
       {
         items.length > 0 && (
           <GridRead>
-            {items.map((item) =>
-              item.type === "series" ? (
-                <CardCollection {...item} />
-              ) : (
-                <CardRead {...item} />
-              ),
-            )}
+            {items.map((item) => (
+              <CardIssue {...item} />
+            ))}
           </GridRead>
         )
       }

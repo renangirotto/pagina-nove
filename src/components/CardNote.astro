@@ -1,5 +1,5 @@
 ---
-import TagPill from "@components/TagPill.astro";
+import Tag from "./Tag.astro";
 
 const { cover, issue, slug, subTitle, tags, title } = Astro.props;
 const subTitleText = subTitle || issue;
@@ -13,9 +13,9 @@ const subTitleText = subTitle || issue;
     <div class="card-content">
       {
         tags?.length > 0 && (
-          <div class="card-tags" data-ui-tags={issue ? "issue" : null}>
+          <div class="card-tags">
             {tags.map((tag: string) => (
-              <TagPill>{tag}</TagPill>
+              <Tag variant={issue ? "pink" : "blue"}>{tag}</Tag>
             ))}
           </div>
         )
@@ -53,7 +53,7 @@ const subTitleText = subTitle || issue;
     &:has(.card-tags) {
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      justify-content: space-between;
       gap: 16px;
     }
   }
@@ -165,15 +165,6 @@ const subTitleText = subTitle || issue;
 
     &:last-child {
       transform: rotate(180deg);
-    }
-  }
-
-  .card-tags {
-    --tag-pill-font-size: 1rem;
-    --tag-pill-background: var(--color-blue-100);
-
-    &[data-ui-tags="issue"] {
-      --tag-pill-background: var(--color-pink-100);
     }
   }
 

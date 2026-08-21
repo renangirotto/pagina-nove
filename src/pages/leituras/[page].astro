@@ -1,7 +1,7 @@
 ---
+import { getCollection } from "astro:content";
 import type { CollectionEntry } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
-import { getCollection } from "astro:content";
 
 import LayoutContainer from "@components/LayoutContainer.astro";
 import TitlePage from "@components/TitlePage.astro";
@@ -29,14 +29,18 @@ type MonthGroup = {
 export const getStaticPaths: GetStaticPaths = async () => {
   function formatMonthName(yyyyMm: string): string {
     const date = new Date(`${yyyyMm}-01`);
+
     const formatter = new Intl.DateTimeFormat("pt-BR", {
       month: "long",
       year: "numeric",
       timeZone: "UTC",
     });
+
     const formatted = formatter.format(date).replace(" de ", " ");
+
     return formatted.charAt(0).toUpperCase() + formatted.slice(1);
   }
+
   const allReadings = await getCollection("readings");
   const allSeries = await getCollection("series");
   const seriesSlugMap = new Map(allSeries.map((s) => [s.data.name, s.id]));
@@ -71,11 +75,11 @@ export const getStaticPaths: GetStaticPaths = async () => {
   });
 
   const searchData = allReadings.map((entry: CollectionEntry<'readings'>) => ({
-    title: entry.data.title,
     artists: entry.data.artists,
-    slug: `${ROUTES.readings}${entry.id}/`,
     series: entry.data.series,
     seriesSlug: entry.data.series ? seriesSlugMap.get(entry.data.series) : undefined,
+    slug: `${ROUTES.readings}${entry.id}/`,
+    title: entry.data.title,
   }));
 
   const items: PageItem[] = sortedReadings.map((entry: CollectionEntry<'readings'>) => {
@@ -148,11 +152,13 @@ const { pageData, searchData, currentPage, lastPage, prevUrl, nextUrl } = Astro.
 
 const monthGroups = pageData.reduce((acc: MonthGroup[], item: PageItem) => {
   const last = acc[acc.length - 1];
+
   if (last && last.monthDate === item.monthKey) {
     last.list.push(item);
   } else {
     acc.push({ monthDate: item.monthKey, monthName: item.monthName, list: [item] });
   }
+
   return acc;
 }, []);
 ---

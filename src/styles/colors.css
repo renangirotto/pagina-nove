@@ -1,5 +1,16 @@
 :root {
   --color-blue-100: #8be9fd;
+  --color-blue-200: #81dff3;
+  --color-blue-300: #77d5e9;
+  --color-blue-400: #6dcbdf;
+  --color-blue-500: #63c1d5;
+  --color-blue-600: #59b7cb;
+  --color-blue-700: #4fadc1;
+  --color-blue-800: #45a3b7;
+  --color-blue-900: #3b99ad;
+  --color-blue-1000: #318fa3;
+  --color-blue-1100: #278599;
+
   --color-grey-dark-100: #1f1f1f;
   --color-grey-dark-200: #1e1e1e;
   --color-grey-light-50: #f9f9f9;
@@ -8,6 +19,7 @@
   --color-grey-light-300: #c5c5d4;
   --color-grey-light-400: #bbbbca;
   --color-grey-light-1100: #6b6b7a;
+
   --color-orange-100: #ffb86c;
   --color-orange-200: #f5ae62;
   --color-orange-300: #eba458;
@@ -21,12 +33,30 @@
   --color-orange-1100: #9b5408;
 
   --color-pink-100: #ff79c6;
+  --color-pink-200: #f56fbc;
+  --color-pink-300: #eb65b2;
+  --color-pink-400: #e15ba8;
+  --color-pink-500: #d7519e;
+  --color-pink-600: #cd4794;
+  --color-pink-700: #c33d8a;
+  --color-pink-800: #b93380;
+  --color-pink-900: #af2976;
+  --color-pink-1000: #a51f6c;
+  --color-pink-1100: #9b1562;
+
   --color-purple-50: #eceafe;
   --color-purple-100: #9e94fa;
-  --color-purple-110: #9f95fb;
-  --color-purple-200: #766cd2;
-  --color-purple-300: #6258be;
-  --color-purple-400: #3a3096;
+  --color-purple-200: #948af0;
+  --color-purple-300: #8a80e6;
+  --color-purple-400: #8076dc;
+  --color-purple-500: #766cd2;
+  --color-purple-600: #6c62c8;
+  --color-purple-700: #6258be;
+  --color-purple-800: #584eb4;
+  --color-purple-900: #4e44aa;
+  --color-purple-1000: #443aa0;
+  --color-purple-1100: #3a3096;
+
   --color-yellow-grey-100: #fdfdfb;
 }
 

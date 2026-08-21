@@ -21,36 +21,36 @@ const Tag = as || "button";
     inline-size: var(--btn-inline-size, fit-content);
     padding-block: var(--btn-padding-block, 12px);
     padding-inline: var(--btn-padding-inline, 24px);
-    border: var(--btn-border, 2px solid var(--color-purple-300));
+    border: var(--btn-border, 2px solid var(--color-purple-700));
     border-radius: var(--btn-border-radius, 8px);
     font-size: var(--btn-font-size, 1rem);
     font-weight: 700;
-    color: var(--btn-color, var(--color-purple-400));
+    color: var(--btn-color, var(--color-purple-1100));
     text-align: center;
     text-box-trim: trim-both;
     text-decoration: none;
     text-transform: uppercase;
     background: var(--btn-background, var(--color-purple-100));
-    box-shadow: 0px 4px 0px var(--btn-box-shadow-color, var(--color-purple-300));
+    box-shadow: 0px 3px 0px var(--btn-box-shadow-color, var(--color-purple-700));
     transform: translate(0px, 0px);
     transition: all 0.15s ease-in-out;
 
     &:hover,
     &:focus-within {
       box-shadow: 0px 2px 0px
-        var(--btn-box-shadow-color, var(--color-purple-300));
-      transform: translate(0px, 2px);
+        var(--btn-box-shadow-color, var(--color-purple-700));
+      transform: translate(0px, 1px);
     }
 
     &:active,
     &[data-ui-active] {
       box-shadow: 0px 0px 0px
-        var(--btn-box-shadow-color, var(--color-purple-300));
-      transform: translate(0px, 4px);
+        var(--btn-box-shadow-color, var(--color-purple-700));
+      transform: translate(0px, 3px);
     }
 
     &:has(svg) {
-      --icon-color-light: var(--color-purple-400);
+      --icon-color-light: var(--color-purple-1100);
       display: flex;
       justify-content: center;
       align-items: center;

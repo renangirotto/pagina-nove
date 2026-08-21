@@ -1,0 +1,61 @@
+---
+export interface Props {
+  class?: string;
+  tag?: string;
+  variant: "blue" | "orange" | "pink" | "purple";
+}
+
+const { class: className, tag, variant, ...rest } = Astro.props;
+
+const CustomTag = tag || "p";
+---
+
+<CustomTag
+  :is="is"
+  class:list={["tag", className]}
+  data-ui-variant={variant || null}
+  {...rest}
+>
+  <slot />
+</CustomTag>
+
+<style lang="scss">
+  .tag {
+    width: fit-content;
+    padding-block: var(--tag-padding-block, 6px);
+    padding-inline: var(--tag-padding-inline, 12px);
+    border: var(
+      --tag-border,
+      2px solid var(--tag-border-color, var(--color-purple-1100))
+    );
+    border-radius: var(--tag-border-radius, 8px);
+    font-size: var(--tag-font-size, 1rem);
+    font-weight: 900;
+    color: var(--tag-color, var(--color-purple-1100));
+    text-box-trim: trim-both;
+    text-transform: uppercase;
+    background: var(--tag-background, var(--color-purple-100));
+
+    &:last-child {
+      align-self: center;
+    }
+
+    &[data-ui-variant="blue"] {
+      --tag-border-color: var(--color-blue-1100);
+      --tag-color: var(--color-blue-1100);
+      --tag-background: var(--color-blue-100);
+    }
+
+    &[data-ui-variant="orange"] {
+      --tag-border-color: var(--color-orange-1100);
+      --tag-color: var(--color-orange-1100);
+      --tag-background: var(--color-orange-100);
+    }
+
+    &[data-ui-variant="pink"] {
+      --tag-border-color: var(--color-pink-1100);
+      --tag-color: var(--color-pink-1100);
+      --tag-background: var(--color-pink-100);
+    }
+  }
+</style>

@@ -1,7 +1,9 @@
 ---
+import type { ComponentProps } from "astro/types";
+
 import { getCollection } from "astro:content";
 
-import CardCollection from "@components/CardCollection.astro";
+import CardIssue from "@components/CardIssue.astro";
 import GridRead from "@components/GridRead.astro";
 import LayoutContainer from "@components/LayoutContainer.astro";
 import TextPage from "@components/TextPage.astro";
@@ -20,25 +22,40 @@ const collections = allSeries
   .filter((s) => s.data.name !== undefined)
   .map((series) => {
     const name = series.data.name as string;
+
     const readings = allReadings
       .filter((r) => r.data.series === name)
       .sort((a, b) => {
         const dateDiff = b.data.date.getTime() - a.data.date.getTime();
+
         if (dateDiff !== 0) return dateDiff;
+
         return (b.data.seriesIssue ?? 0) - (a.data.seriesIssue ?? 0);
       });
 
     if (!readings.length) return null;
 
     const latest = readings[0];
-    return {
+
+    const itemToReturn = {
       cover: getCoverPath(latest.data.cover, name),
-      finished: series.data.isFinished,
-      publisher: latest.data.publisher,
       slug: `${ROUTES.collections}${slugify(name)}`,
+      tagBottom: {
+        text: `${readings.length} VOLUME${readings.length > 1 ? "S" : ""}`,
+        variant: "orange",
+      },
       title: name,
-      volumes: readings.length,
-    };
+      variant: "orange",
+    } as ComponentProps<typeof CardIssue>;
+
+    if (series.data.isFinished) {
+      itemToReturn.tagTop = {
+        text: `FINALZIADA`,
+        variant: "pink",
+      };
+    }
+
+    return itemToReturn;
   })
   .filter((c): c is NonNullable<typeof c> => c !== null)
   .sort((a, b) => a.title.localeCompare(b.title));
@@ -55,7 +72,7 @@ const collections = allSeries
         de novo aumentar o preço.
       </TextPage>
       <GridRead>
-        {collections.map((collection) => <CardCollection {...collection} />)}
+        {collections.map((collection) => <CardIssue {...collection} />)}
       </GridRead>
     </LayoutContainer>
   </section>

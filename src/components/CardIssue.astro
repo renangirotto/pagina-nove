@@ -1,7 +1,11 @@
 ---
 import type { ComponentProps } from "astro/types";
 
-import Tag from "./Tag.astro";
+import Tag from "@components/Tag.astro";
+
+import { AVATAR } from "@utils/constants";
+
+type AvatarProp = "star" | "heart";
 
 type TagProp = {
   text: string;
@@ -9,6 +13,7 @@ type TagProp = {
 };
 
 export interface Props {
+  avatar?: AvatarProp;
   cover: string;
   slug: string;
   tagBottom?: TagProp;
@@ -17,11 +22,18 @@ export interface Props {
   title: string;
 }
 
-const { cover, slug, tagBottom, tagTop, variant, title } = Astro.props;
+const { avatar, cover, slug, tagBottom, tagTop, variant, title } = Astro.props;
 ---
 
 <article class="card" data-ui-variant={variant || null}>
   <a aria-label={title} class="link" href={slug}>
+    {
+      avatar && (
+        <figure class="avatar">
+          <img loading="lazy" src={AVATAR[avatar]} alt="" />
+        </figure>
+      )
+    }
     <div class="content">
       {
         tagTop && (
@@ -45,6 +57,22 @@ const { cover, slug, tagBottom, tagTop, variant, title } = Astro.props;
 </article>
 
 <style lang="scss">
+  .avatar {
+    grid-area: card;
+    justify-self: flex-end;
+    block-size: fit-content;
+    inline-size: fit-content;
+    padding-block: 8px;
+    padding-inline: 8px;
+    z-index: 1;
+
+    img {
+      display: block;
+      block-size: 88px;
+      inline-size: auto;
+    }
+  }
+
   .card {
     display: flex;
     aspect-ratio: 3 / 4.4;
@@ -121,7 +149,9 @@ const { cover, slug, tagBottom, tagTop, variant, title } = Astro.props;
 
   .tags {
     display: flex;
+    flex-direction: column;
     justify-content: center;
+    align-items: center;
     inline-size: 100%;
 
     &[data-ui-tags="bottom"] {

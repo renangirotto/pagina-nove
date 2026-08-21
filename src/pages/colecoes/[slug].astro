@@ -1,8 +1,10 @@
 ---
+import type { ComponentProps } from "astro/types";
+
 import { getCollection } from "astro:content";
 
 import Breadcrumb from "@components/Breadcrumb.astro";
-import CardRead from "@components/CardRead.astro";
+import CardIssue from "@components/CardIssue.astro";
 import GridRead from "@components/GridRead.astro";
 import LayoutContainer from "@components/LayoutContainer.astro";
 import TextPage from "@components/TextPage.astro";
@@ -11,9 +13,9 @@ import TitlePage from "@components/TitlePage.astro";
 import Layout from "@layouts/Layout.astro";
 
 import formatDate from "@utils/format-date";
-import formatEntryToCardRead from "@utils/format-entry-to-card-read";
-import { ROUTES } from "@utils/constants";
+import { ROUTES, TAGS } from "@utils/constants";
 import { slugify } from "@utils/slugify";
+import { getCoverPath } from "@utils/get-cover-path";
 
 export async function getStaticPaths() {
   const allReadings = await getCollection("readings");
@@ -22,9 +24,13 @@ export async function getStaticPaths() {
   const grouped = allReadings.reduce(
     (acc, reading) => {
       const { series } = reading.data;
+
       if (!series) return acc;
+
       if (!acc[series]) acc[series] = [];
+
       acc[series].push(reading);
+
       return acc;
     },
     {} as Record<string, typeof allReadings>,
@@ -32,25 +38,59 @@ export async function getStaticPaths() {
 
   return Object.entries(grouped).map(([name, readings]) => {
     const seriesEntry = allSeries.find((s) => s.data.name === name);
+
     return {
       params: { slug: slugify(name) },
       props: {
-        title: name,
+        dateFinished: formatDate(readings[0].data.date),
+        dateStart: formatDate(readings[readings.length - 1].data.date),
         isFinished: seriesEntry?.data.isFinished ?? false,
-        readings: readings.sort((a, b) => {
-          const dateDiff = b.data.date.getTime() - a.data.date.getTime();
-          if (dateDiff !== 0) return dateDiff;
-          return (b.data.seriesIssue ?? 0) - (a.data.seriesIssue ?? 0);
-        }),
+        readings: readings
+          .sort((a, b) => {
+            const dateDiff = b.data.date.getTime() - a.data.date.getTime();
+
+            if (dateDiff !== 0) return dateDiff;
+
+            return (b.data.seriesIssue ?? 0) - (a.data.seriesIssue ?? 0);
+          })
+          .map((reading) => {
+            const readingFormattedToCard = {
+              cover: getCoverPath(
+                reading.data.cover,
+                reading.data.series,
+                reading.data.title,
+              ),
+              slug: `${ROUTES.readings}${reading.id}`,
+              title: reading.data.title,
+            } as ComponentProps<typeof CardIssue>;
+
+            if (reading.data.tags?.includes(TAGS["destaque-da-serie"].id)) {
+              readingFormattedToCard.avatar = "star";
+              readingFormattedToCard.tagBottom = {
+                text: TAGS["destaque-da-serie"].text,
+                variant: "blue",
+              };
+              readingFormattedToCard.variant = "blue";
+            }
+
+            if (reading.data.tags?.includes(TAGS["para-ter-na-estante"].id)) {
+              readingFormattedToCard.avatar = "heart";
+              readingFormattedToCard.tagBottom = {
+                text: TAGS["para-ter-na-estante"].text,
+                variant: "orange",
+              };
+              readingFormattedToCard.variant = "orange";
+            }
+
+            return readingFormattedToCard;
+          }),
+        title: name,
       },
     };
   });
 }
 
-const { title, readings, isFinished } = Astro.props;
-
-const startDate = formatDate(readings[readings.length - 1].data.date);
-const finishedDate = formatDate(readings[0].data.date);
+const { dateFinished, dateStart, isFinished, readings, title } = Astro.props;
 
 const breadcrumbs = [
   { href: ROUTES.collections, text: "Todas as Coleções" },
@@ -66,23 +106,19 @@ const breadcrumbs = [
       {
         isFinished ? (
           <TextPage>
-            Comecei com a leitura desta coleção em <strong>{startDate}</strong>{" "}
-            e finalizei em <strong>{finishedDate}</strong>.
+            Comecei com a leitura desta coleção em <strong>{dateStart}</strong>{" "}
+            e finalizei em <strong>{dateFinished}</strong>.
           </TextPage>
         ) : (
           <TextPage>
-            Comecei com a leitura desta coleção em <strong>{startDate}</strong>{" "}
+            Comecei com a leitura desta coleção em <strong>{dateStart}</strong>{" "}
             e é uma coleção que ainda não finalizei.
           </TextPage>
         )
       }
 
       <GridRead>
-        {
-          readings.map((reading) => (
-            <CardRead {...formatEntryToCardRead(reading)} />
-          ))
-        }
+        {readings.map((reading) => <CardIssue {...reading} />)}
       </GridRead>
     </LayoutContainer>
   </section>

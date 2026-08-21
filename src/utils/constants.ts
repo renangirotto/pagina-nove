@@ -21,6 +21,11 @@ type NavItem =
       children: NavChild[];
     };
 
+export const AVATAR = {
+  heart: "/images/art/heart.svg",
+  star: "/images/art/star.svg",
+};
+
 export const PATH_IMG_COVERS = "/images/covers";
 
 export const ROUTES = {
@@ -61,23 +66,14 @@ export const NAV_SOCIAL: NavItem[] = [
   },
 ];
 
-export const AVATAR = {
-  "destaque-da-serie": {
-    art: "/images/art/star.png",
-    bubble: "Destaque <br/ >da série",
-  },
-  "para-ter-na-estante": {
-    art: "/images/art/hearth.png",
-    bubble: "Para ter <br /> na estante",
-  },
-};
-
 export const TAGS = {
   "destaque-da-serie": {
-    text: "Destaque <br/ >da série",
+    id: "destaque-da-serie",
+    text: "Destaque da série",
   },
   "para-ter-na-estante": {
-    text: "Para ter <br /> na estante",
+    id: "para-ter-na-estante",
+    text: "Para ter  na estante",
   },
 };
 

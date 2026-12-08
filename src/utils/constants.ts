@@ -1,3 +1,9 @@
+import IconBookmarkBook from "iconoir/icons/bookmark-book.svg";
+import IconBookStack from "iconoir/icons/book-stack.svg";
+import IconInstagram from "iconoir/icons/instagram.svg";
+import IconPost from "iconoir/icons/post.svg";
+import IconShoppingBag from "iconoir/icons/shopping-bag.svg";
+
 type NavChild = {
   href: string;
   icon?: string;
@@ -39,30 +45,25 @@ export const ROUTES = {
   search: "/leituras/busca/",
 };
 
-export const NAV_ITEMS: NavItem[] = [
-  {
-    href: ROUTES.notes,
-    label: "notas",
-  },
-  {
-    label: "leituras",
-    children: [
-      { href: ROUTES.readingsFirstPage, label: "todas" },
-      { href: ROUTES.collections, label: "coleções" },
-      { href: ROUTES.publishers, label: "editoras" },
-    ],
-  },
-  {
-    href: ROUTES.buy,
-    label: "onde comprar",
-  },
+export const NAV_ITEMS = [
+  { text: "notas", href: ROUTES.notes },
+  { text: "leituras", href: ROUTES.readingsFirstPage },
+  { text: "editoras", href: ROUTES.publishers },
+  { text: "onde comprar", href: ROUTES.buy },
 ];
 
-export const NAV_SOCIAL: NavItem[] = [
+export const NAV_ITEMS_MOBILE = [
+  { href: ROUTES.notes, icon: IconPost, text: "notas" },
+  { href: ROUTES.readingsFirstPage, icon: IconBookmarkBook, text: "leituras" },
+  { href: ROUTES.publishers, icon: IconBookStack, text: "editoras" },
+  { href: ROUTES.buy, icon: IconShoppingBag, text: "onde comprar" },
+];
+
+export const NAV_SOCIAL = [
   {
+    icon: IconInstagram,
     href: "https://www.instagram.com/napaginanove/",
-    icon: "instagram",
-    target: "_blank",
+    label: "Instagram",
   },
 ];
 

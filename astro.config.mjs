@@ -13,6 +13,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // https://astro.build/config
 export default defineConfig({
+  server: {
+    // Starting port for `astro dev` / `astro preview` (`PORT` overrides it).
+    // If the port is busy, Astro/Vite automatically try the next free one.
+    port: Number(process.env.PORT) || 4321,
+  },
   markdown: {
     processor: unified(),
   },

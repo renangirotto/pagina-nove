@@ -1,0 +1,15 @@
+---
+const { class: className, ...rest } = Astro.props;
+---
+
+<section class:list={["section", className]} {...rest}>
+  <slot />
+</section>
+
+<style lang="scss">
+  .section {
+    &:not(:last-child) {
+      margin-block-end: 80px;
+    }
+  }
+</style>

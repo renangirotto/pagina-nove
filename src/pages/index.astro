@@ -3,12 +3,14 @@ import type { CollectionEntry } from "astro:content";
 
 import { getCollection } from "astro:content";
 
-import Accordion from "@components/Accordion.astro";
-import Button from "@components/Button.astro";
+import Accordion from "astro-nosferatu/components/Accordion.astro";
+import Button from "astro-nosferatu/components/Button.astro";
+import Container from "astro-nosferatu/components/Container.astro";
+
 import CardNote from "@components/CardNote.astro";
 import GridNotes from "@components/GridNotes.astro";
 import GridRead from "@components/GridRead.astro";
-import LayoutContainer from "@components/LayoutContainer.astro";
+import Section from "@components/Section.astro";
 import TitlePage from "@components/TitlePage.astro";
 
 import Layout from "@layouts/Layout.astro";
@@ -101,67 +103,123 @@ const totalAmoutOfPages = allReadings
 ---
 
 <Layout>
-  <section>
-    <LayoutContainer divider>
+  <Section>
+    <Container>
       <div class="title-container">
         <TitlePage class="title"> Notas recentes </TitlePage>
         <Button
-          as="a"
           class="link-list-all"
+          color="purple"
           data-ui-device="desktop"
-          href={ROUTES.notes}>Todas as notas</Button
+          href={ROUTES.notes}
         >
+          Todas as notas
+        </Button>
       </div>
       <GridNotes>
-        {listToRender.map((item) => <CardNote {...item} />)}
+        {listToRender.map((item) => (
+          <CardNote {...item} />
+        ))}
       </GridNotes>
       <Button
-        as="a"
         class="link-list-all"
+        color="purple"
         data-ui-device="mobile"
-        href={ROUTES.notes}>Todas as notas</Button
+        href={ROUTES.notes}
       >
-    </LayoutContainer>
-    <LayoutContainer divider>
+        Todas as notas
+      </Button>
+    </Container>
+  </Section>
+  <Section>
+    <Container>
       <div class="title-container">
-        <TitlePage class="title" tag="h2"> Últimas leituras </TitlePage>
+        <TitlePage class="title" tag="h2">
+          {" "}
+          Últimas leituras{" "}
+        </TitlePage>
         <Button
-          as="a"
           class="link-list-all"
+          color="purple"
           data-ui-device="desktop"
-          href={ROUTES.readingsFirstPage}>Todas as leituras</Button
+          href={ROUTES.readingsFirstPage}
         >
+          Todas as leituras
+        </Button>
       </div>
       <GridRead page="home">
-        {recentReadings.map((read) => <CardIssue {...read} />)}
+        {recentReadings.map((read) => (
+          <CardIssue {...read} />
+        ))}
       </GridRead>
       <Button
-        as="a"
         class="link-list-all"
+        color="purple"
         data-ui-device="mobile"
-        href={ROUTES.readingsFirstPage}>Todas as leituras</Button
+        href={ROUTES.readingsFirstPage}
       >
-    </LayoutContainer>
-    <LayoutContainer>
+        Todas as leituras
+      </Button>
+    </Container>
+  </Section>
+  <Section>
+    <Container>
       <TitlePage tag="h2"> Sobre este projeto </TitlePage>
-      <Accordion title="Quantos quadrinhos/mangás você já leu?">
-        Na vida inteira? Não faço ideia, mas desde que comecei a registrar neste
-        blog já foram <strong>{totalAmountOfReads}</strong> leituras. Seria dificil
-        também quantificar quantas páginas foram lidas, pois cada quadrinho ou mangá
-        pode ter tamanhos e quantidade de textos diferentes, mas se quiser saber eu
-        já folheei umas <strong>{totalAmoutOfPages}</strong> páginas.
-      </Accordion>
-      <Accordion title="De quantas editoras você já leu quadrinhos/mangás?">
-        Por volta de <strong>{totalAmountOfPublishers}</strong>. Mas vale
-        lembrar que tem quadrinhos que são independêntes e não tem
-        necessariamente uma editora atrelada a eles. Você pode acessar a página
-        de <a href={ROUTES.publishers}>todas as editoras</a> que ja li.
-      </Accordion>
-    </LayoutContainer>
-  </section>
+      <div class="accordion-group">
+        <Accordion name="faq" summary="O que é o página nove?">
+          O página nove é uma iniciativa de blog criada por Renan (
+          <a href="https://www.instagram.com/genanrirotto/" target="_blank">
+            @genanrirotto
+          </a>
+          ), que no caso sou eu mesmo que estou escrevendo este texto. Este
+          singelo projeto é um espaço para compartilhar minhas opiniões, muitas
+          vezes bem mal escritas, sobre minhas leituras de quadrinhos e mangás,
+          pensando em externalizar muito do que sinto, lendo ou relendo,
+          diversas das obras que coleciono e quais delas eu recomendaria para
+          outros leitores.
+        </Accordion>
+        <Accordion name="faq" summary="O projeto é apenas um blog?">
+          O blog tem um instagram (
+          <a href="https://www.instagram.com/napaginanove/" target="_blank">
+            @napaginanove
+          </a>
+          ) que eu compartilho postagens sempre que coloco alguma nota de
+          leitura nova por aqui e às vezes um stories sobre o que estou lendo no
+          momento. O foco é o blog porque caso você seja um jovem-velho, como
+          eu, sabe que blog é o melhor formato de conteúdo da internet.
+        </Accordion>
+        <Accordion
+          name="faq"
+          summary="Quantas leituras já foram adicionados no blog?"
+        >
+          Desde que comecei o blog eu li por volta de{" "}
+          <strong>{totalAmountOfReads}</strong> obras, com umas{" "}
+          <strong>{totalAmoutOfPages}</strong> páginas folheadas entre elas.
+        </Accordion>
+        <Accordion
+          name="faq"
+          summary="De quais editoras você já leu quadrinhos/mangás?"
+        >
+          Desde que comecei o blog li obras de{" "}
+          <strong>{totalAmountOfPublishers}</strong> editoras, contando também
+          um grupo para leituras de publicações independentes. Você pode acessar
+          a página de <a href={ROUTES.publishers}>editoras</a> e ver quais obras
+          li de cada uma delas.
+        </Accordion>
+      </div>
+    </Container>
+  </Section>
 </Layout>
 
 <style lang="scss">
+  .accordion-group {
+    > * {
+      &:not(:last-child) {
+        margin-block-end: var(--nf-spacing-base-low-1);
+      }
+    }
+  }
+
   .link-list-all {
     &[data-ui-device="desktop"] {
       display: none;

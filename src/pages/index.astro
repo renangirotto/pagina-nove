@@ -231,8 +231,11 @@ const totalAmoutOfPages = allReadings
 
     &[data-ui-device="mobile"] {
       display: block;
+      inline-size: 100%;
+      max-inline-size: 200px;
       margin-block-start: 24px;
       margin-inline: auto;
+      text-align: center;
 
       @include container-desktop {
         display: none;

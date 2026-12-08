@@ -2,7 +2,7 @@ html,
 body,
 a {
   font-family: "Outfit Variable", sans-serif;
-  color: #282a36;
+  color: var(--nf-grey-l-100);
 }
 
 strong {

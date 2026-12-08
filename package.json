@@ -17,7 +17,7 @@
     "astro": "^7.1.3",
     "astro-auto-import": "^0.5.2",
     "astro-icon": "^1.1.5",
-    "astro-nosferatu": "^0.3.0",
+    "astro-nosferatu": "^0.4.0",
     "dom-to-image": "^2.6.0",
     "html2canvas": "^1.4.1",
     "iconoir": "^7.12.2",

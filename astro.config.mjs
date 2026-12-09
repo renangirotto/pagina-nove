@@ -43,6 +43,7 @@ export default defineConfig({
   integrations: [
     AutoImport({
       imports: [
+        "./src/components/TextPage.astro",
         "./src/components/BoxSpoiler.astro",
         "./src/components/CustomImg.astro",
         "./src/components/TitlePage.astro",

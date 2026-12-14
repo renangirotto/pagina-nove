@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import { unified } from "@astrojs/markdown-remark";
 
 import path from "path";
@@ -13,6 +13,35 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // https://astro.build/config
 export default defineConfig({
+  fonts: [
+    {
+      provider: fontProviders.fontsource(),
+      name: "Outfit",
+      cssVariable: "--nf-font-family",
+      weights: ["100 900"],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["system-ui", "sans-serif"],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: "Jost",
+      cssVariable: "--nf-font-family-blog-post",
+      weights: ["200 800"],
+      styles: ["normal", "italic"],
+      subsets: ["latin"],
+      fallbacks: ["system-ui", "sans-serif"],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: "Geist Mono",
+      cssVariable: "--nf-font-family-code-blog-post",
+      weights: ["100 900"],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["ui-monospace", "monospace"],
+    },
+  ],
   server: {
     // Starting port for `astro dev` / `astro preview` (`PORT` overrides it).
     // If the port is busy, Astro/Vite automatically try the next free one.
@@ -47,6 +76,8 @@ export default defineConfig({
         "./src/components/BoxSpoiler.astro",
         "./src/components/CustomImg.astro",
         "./src/components/TitlePage.astro",
+        "astro-nosferatu/components/Figure.astro",
+        "astro-nosferatu/components/TextHighlight.astro",
       ],
     }),
     icon({

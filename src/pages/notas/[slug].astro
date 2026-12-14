@@ -5,19 +5,8 @@ import { getCollection, getEntry, render } from "astro:content";
 
 import BoxSpoiler from "@components/BoxSpoiler.astro";
 import CustomImg from "@components/CustomImg.astro";
-import HeroNote from "@components/HeroNote.astro";
-import LayoutContainer from "@components/LayoutContainer.astro";
-import NotesContent from "@components/NotesContent.astro";
-import TextPage from "@components/TextPage.astro";
-import TitlePage from "@components/TitlePage.astro";
 
-import Layout from "@layouts/Layout.astro";
-
-import "@styles/content.css";
-
-import formatDate from "@utils/format-date";
-import { ROUTES } from "@utils/constants";
-import Breadcrumb from "@components/Breadcrumb.astro";
+import BlogNote from "@layouts/BlogNote.astro";
 
 export async function getStaticPaths() {
   const allNotes = await getCollection("notes");
@@ -33,8 +22,6 @@ export async function getStaticPaths() {
 
 const { note } = Astro.props as { note: CollectionEntry<"notes"> };
 
-const dateFormatted = formatDate(note.data.dateNote);
-
 const entry = await getEntry("notes", note.id);
 
 if (!entry) {
@@ -42,41 +29,13 @@ if (!entry) {
 }
 
 const { Content } = await render(entry);
-
-// * ----------------
-// * Breadcrumb control
-// * ----------------
-const breadcrumbs = [
-  { href: ROUTES.notes, text: "Todas as Notas" },
-  { href: null, text: note.data.title },
-];
 ---
 
-<Layout title={note.data.title}>
-  <LayoutContainer class="layout-notes">
-    <Breadcrumb items={breadcrumbs} />
-    <HeroNote
-      date={note.data.dateNote}
-      dateFormatted={dateFormatted}
-      title={note.data.title}
-    />
-    <NotesContent>
-      <Content
-        components={{
-          p: TextPage,
-          BoxSpoiler,
-          CustomImg,
-          TitlePage,
-        }}
-      />
-    </NotesContent>
-  </LayoutContainer>
-</Layout>
-
-<style lang="scss">
-  .layout-notes {
-    @include container-desktop {
-      padding-inline: 16px;
-    }
-  }
-</style>
+<BlogNote date={note.data.dateNote} id={note.id} title={note.data.title}>
+  <Content
+    components={{
+      BoxSpoiler,
+      CustomImg,
+    }}
+  />
+</BlogNote>

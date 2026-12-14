@@ -1,0 +1,25 @@
+---
+import "astro-nosferatu/styles/index.css";
+
+import "@styles/reset.css";
+import "@styles/colors.css";
+
+import ReadingProgress from "astro-nosferatu/components/ReadingProgress.astro";
+import BlogArticle from "astro-nosferatu/layouts/BlogArticle.astro";
+
+import HeaderNavbar from "@components/HeaderNavbar.astro";
+
+const { date, id, title } = Astro.props;
+---
+
+<BlogArticle date={date} id={id} lang="pt-br" title={title}>
+  <ReadingProgress color="purple" slot="layout-before-main" target={id} />
+  <HeaderNavbar slot="layout-before-main" />
+  <slot />
+</BlogArticle>
+
+<style>
+  body {
+    --nf-reading-progress-inset-block-start: 80px;
+  }
+</style>
